@@ -1,7 +1,7 @@
 import { db, DEMO } from "./data.js";
 import { h, $, $$, show, toast, startSnow, confetti } from "./ui.js";
 import { makeCircle, shuffle } from "./draw.js";
-import { randomId, seal } from "./crypto.js";
+import { randomId, seal, playerIdFromToken } from "./crypto.js";
 
 const DEFAULT_CATS = [
   "Ropa de ejercicio", "Loción / perfume", "Sweater / chamarra", "Accesorios (gorra, cartera, bufanda)",
@@ -187,8 +187,12 @@ $("#draw-btn").onclick = async () => {
   const btn = $("#draw-btn");
   btn.disabled = true; btn.textContent = "Sorteando…";
   try {
-    const base = new URL("index.html", location.href).href;
-    const ps = list.map((r) => ({ id: randomId(12), name: r.name, key: randomId(16), wish: randomId(12) }));
+    const base = new URL("./", location.href).href;
+    const ps = [];
+    for (const r of list) {
+      const token = randomId(12);
+      ps.push({ id: await playerIdFromToken(token), name: r.name, key: token, wish: randomId(12) });
+    }
     let players = [];
     for (const { giver, receiver } of pairs) {
       const g = ps[giver], rc = ps[receiver];
@@ -199,7 +203,7 @@ $("#draw-btn").onclick = async () => {
     }
     players = shuffle(players); // que el orden guardado no delate el círculo
     const links = {};
-    players.forEach((p) => (links[p.id] = `${base}#e=${eventId}&p=${p.id}&k=${p.key}`));
+    players.forEach((p) => (links[p.id] = `${base}#${eventId}.${p.key}`));
     const docs = players.map((p) => ({
       id: p.id, name: p.name, sobre: p.sobre, pinHash: null, pinResets: 0, opened: false, openedAt: null, wishlistDone: false,
     }));

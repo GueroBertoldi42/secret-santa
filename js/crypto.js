@@ -15,8 +15,13 @@ export const fromB64u = (s) => {
 
 export const randomId = (n = 12) => b64u(crypto.getRandomValues(new Uint8Array(n)));
 
-const importKey = (k) =>
-  crypto.subtle.importKey("raw", fromB64u(k), "AES-GCM", false, ["encrypt", "decrypt"]);
+// Del token corto del link (12 bytes aleatorios) se derivan la llave AES-256 y el id del jugador.
+const importKey = async (token) => {
+  const raw = await crypto.subtle.digest("SHA-256", enc.encode("k:" + token));
+  return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+};
+
+export const playerIdFromToken = async (token) => (await sha256("p:" + token)).slice(0, 24);
 
 export async function seal(key, obj) {
   const iv = crypto.getRandomValues(new Uint8Array(12));

@@ -5,6 +5,9 @@ import { randomId } from "./crypto.js";
 export const DEMO = !isConfigured;
 export const db = DEMO ? localBackend() : await firebaseBackend();
 
+// Al pasar a Firebase, se borran los datos de prueba que quedaron en este navegador.
+if (!DEMO) { try { localStorage.removeItem("ss-demo-db"); } catch {} }
+
 /* ---------------- Modo demo: todo en este navegador ---------------- */
 function localBackend() {
   const KEY = "ss-demo-db";
@@ -26,7 +29,7 @@ function localBackend() {
       return Object.entries(load().events).filter(([, e]) => e.data.ownerUid === uid).map(([id, e]) => ({ id, ...e.data }));
     },
     async createEvent(data) {
-      const id = randomId(8);
+      const id = randomId(6);
       mutate((d) => { d.events[id] = { data, players: {}, wishlists: {}, private: {} }; });
       return id;
     },
@@ -87,7 +90,7 @@ async function firebaseBackend() {
       const s = await fs.getDocs(fs.query(c("events"), fs.where("ownerUid", "==", uid)));
       return s.docs.map((x) => ({ id: x.id, ...x.data() }));
     },
-    async createEvent(data) { const ref = fs.doc(c("events")); await fs.setDoc(ref, data); return ref.id; },
+    async createEvent(data) { const id = randomId(6); await fs.setDoc(d("events", id), data); return id; },
     getEvent: async (id) => one(await fs.getDoc(d("events", id))),
     updateEvent: (id, patch) => fs.updateDoc(d("events", id), patch),
     async saveDraw(id, players, wishlists, links, eventPatch) {

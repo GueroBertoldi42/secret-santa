@@ -1,10 +1,9 @@
 import { db } from "./data.js";
 import { h, $, $$, show, toast, money, fmtDate, daysUntil, safeUrl, prettyLink, startSnow, confetti } from "./ui.js";
-import { unseal, sha256 } from "./crypto.js";
+import { unseal, sha256, playerIdFromToken } from "./crypto.js";
 
-const params = new URLSearchParams(location.hash.slice(1));
-const E = params.get("e"), P = params.get("p"), K = params.get("k");
-let event, player, sobre, unsubscribe;
+const [E, K] = location.hash.slice(1).split(".");
+let P, event, player, sobre, unsubscribe;
 
 startSnow($("#snow"));
 init();
@@ -15,7 +14,8 @@ function fail(msg) {
 }
 
 async function init() {
-  if (!E || !P || !K) return fail("Este link está incompleto. Pídele al organizador que te lo vuelva a mandar.");
+  if (!E || !K) return fail("Este link está incompleto. Pídele al organizador que te lo vuelva a mandar.");
+  P = await playerIdFromToken(K);
   try {
     [event, player] = await Promise.all([db.getEvent(E), db.getPlayer(E, P)]);
   } catch (e) {
