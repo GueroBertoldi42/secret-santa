@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Intercambio navideño 🎁</title>
+  <meta property="og:title" content="Tu intercambio navideño 🎁">
+  <meta property="og:description" content="Llena tu wishlist y descubre a quién le regalas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+</head>
+<body>
+  <header class="hero">
+    <canvas id="snow" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow" id="event-name">Intercambio navideño</p>
+      <h1>Hola, <span class="player-name">🎄</span></h1>
+    </div>
+    <div class="lights" aria-hidden="true"></div>
+  </header>
+
+  <main class="wrap narrow">
+    <section id="s-loading" data-screen>
+      <div class="card center"><div class="spinner"></div><p class="muted">Abriendo tu sobre…</p></div>
+    </section>
+
+    <section id="s-error" data-screen hidden>
+      <div class="card center">
+        <div class="big-emoji">🧦</div>
+        <h2>Ups</h2>
+        <p id="error-msg" class="muted"></p>
+      </div>
+    </section>
+
+    <!-- Crear PIN (primera vez) -->
+    <section id="s-pin-create" data-screen hidden>
+      <form id="pin-create-form" class="card center">
+        <div class="big-emoji">🔐</div>
+        <h2>Crea tu PIN secreto</h2>
+        <p id="pin-reset-note" class="note" hidden></p>
+        <p class="muted">Este link es solo tuyo. Con un PIN de 4 números nadie más podrá ver tu resultado, aunque tenga el link.</p>
+        <div class="pin-row">
+          <input id="pin1" class="pin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="new-password" placeholder="••••" aria-label="PIN" required>
+          <input id="pin2" class="pin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="new-password" placeholder="••••" aria-label="Confirma tu PIN" required>
+        </div>
+        <p class="small muted">Escríbelo dos veces. Si se te olvida, el organizador puede reiniciarlo.</p>
+        <button class="btn">Continuar</button>
+      </form>
+    </section>
+
+    <!-- Ingresar PIN -->
+    <section id="s-pin-enter" data-screen hidden>
+      <form id="pin-enter-form" class="card center">
+        <div class="big-emoji">🔐</div>
+        <h2>Escribe tu PIN</h2>
+        <div class="pin-row"><input id="pin" class="pin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="current-password" placeholder="••••" aria-label="PIN" required></div>
+        <button class="btn">Entrar</button>
+        <p class="small muted warn-line">¿Nunca creaste un PIN? Entonces alguien abrió tu link antes que tú. Avísale al organizador.</p>
+      </form>
+    </section>
+
+    <!-- Wishlist -->
+    <section id="s-wish" data-screen hidden>
+      <form id="wish-form" class="card">
+        <h2>🎀 Tu wishlist</h2>
+        <p id="wish-intro" class="muted"></p>
+
+        <fieldset>
+          <legend>¿Qué te gustaría recibir?</legend>
+          <div id="w-cats" class="chips"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Tus tallas <small class="muted">(opcional)</small></legend>
+          <div class="grid-3">
+            <label class="field">Playera / sweater<input id="w-shirt" type="text" maxlength="12" placeholder="M"></label>
+            <label class="field">Pantalón<input id="w-pants" type="text" maxlength="12" placeholder="32"></label>
+            <label class="field">Calzado<input id="w-shoes" type="text" maxlength="12" placeholder="27 MX"></label>
+          </div>
+        </fieldset>
+
+        <label class="field">Cosas que te gustan (colores, marcas, hobbies)
+          <textarea id="w-likes" rows="3" maxlength="500" placeholder="Ej. Azul marino, Nike, café, correr, series de misterio"></textarea>
+        </label>
+        <label class="field">Por favor no me regales…
+          <textarea id="w-avoid" rows="2" maxlength="300" placeholder="Ej. Tazas, chocolates, cosas de decoración"></textarea>
+        </label>
+
+        <fieldset>
+          <legend>Links de Amazon u otra tienda <small class="muted">(hasta 3)</small></legend>
+          <input class="w-link" type="url" inputmode="url" placeholder="https://www.amazon.com.mx/…" aria-label="Link 1">
+          <input class="w-link" type="url" inputmode="url" placeholder="https://…" aria-label="Link 2">
+          <input class="w-link" type="url" inputmode="url" placeholder="https://…" aria-label="Link 3">
+        </fieldset>
+
+        <label class="field">Notas para tu Santa
+          <textarea id="w-notes" rows="2" maxlength="300" placeholder="Lo que quieras agregar"></textarea>
+        </label>
+
+        <div class="row-end">
+          <button type="button" id="wish-cancel" class="btn ghost" hidden>Cancelar</button>
+          <button id="wish-submit" class="btn">Guardar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Revelación -->
+    <section id="s-reveal" data-screen hidden>
+      <div class="card center reveal-card">
+        <h2 id="reveal-title">Tu regalo te espera</h2>
+        <p id="reveal-hint" class="muted">Toca el regalo para abrirlo</p>
+        <button id="gift" class="gift" aria-label="Abrir regalo">
+          <span class="lid"><span class="bow"></span></span>
+          <span class="box"></span>
+        </button>
+        <div id="reveal-result" class="reveal-result" hidden>
+          <p class="eyebrow dark">Este año le regalas a</p>
+          <p class="target-big" id="reveal-name"></p>
+          <button id="reveal-continue" class="btn">Ver su wishlist</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Principal -->
+    <section id="s-main" data-screen hidden>
+      <div class="card tag-card">
+        <p class="eyebrow dark">Le regalas a</p>
+        <p class="target-big" id="target-name"></p>
+        <p class="small muted">Shhh 🤫 que no se entere.</p>
+      </div>
+
+      <div class="card">
+        <h3>🎁 Su wishlist</h3>
+        <div id="target-wish"></div>
+      </div>
+
+      <div class="card">
+        <h3>📜 Detalles del intercambio</h3>
+        <div class="info-grid">
+          <div class="info"><small>Presupuesto</small><strong id="i-budget"></strong></div>
+          <div class="info"><small>Fecha</small><strong id="i-date"></strong><span id="i-count" class="small muted"></span></div>
+        </div>
+        <p id="i-rules" class="rules"></p>
+      </div>
+
+      <div class="card center">
+        <p class="muted small">¿Cambiaste de opinión sobre lo que quieres?</p>
+        <button id="edit-wish" class="btn secondary">Editar mi wishlist</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Este link es solo tuyo, no lo compartas 🎄</footer>
+  <script type="module" src="js/player.js"></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Ajustes · Intercambio navideño</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+</head>
+<body>
+  <div id="demo-banner" class="demo-banner" hidden>Modo demo: los datos se guardan solo en este navegador. Configura Firebase (ver README) para usarlo con tu familia.</div>
+
+  <header class="hero hero-sm">
+    <canvas id="snow" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Panel del organizador</p>
+      <h1>Intercambio navideño</h1>
+      <p class="who"><span id="who"></span> <button id="logout" class="link-btn" hidden>Salir</button></p>
+    </div>
+    <div class="lights" aria-hidden="true"></div>
+  </header>
+
+  <main class="wrap">
+    <!-- Login -->
+    <section id="a-login" data-screen hidden>
+      <div class="card center">
+        <div class="big-emoji">🎅</div>
+        <h2>Entra para organizar</h2>
+        <p class="muted">Solo tú, como organizador, entras aquí. Tu familia solo usa su link personal.</p>
+        <button id="login-btn" class="btn">Entrar con Google</button>
+      </div>
+    </section>
+
+    <!-- Lista de intercambios -->
+    <section id="a-events" data-screen hidden>
+      <div class="card">
+        <h2>Tus intercambios</h2>
+        <div id="events-list" class="events-list"></div>
+      </div>
+      <form id="new-event" class="card">
+        <h2>Nuevo intercambio</h2>
+        <label class="field">Nombre
+          <input id="new-name" type="text" placeholder="Ej. Navidad Familia 2026" required maxlength="80">
+        </label>
+        <button class="btn">Crear</button>
+      </form>
+    </section>
+
+    <!-- Intercambio -->
+    <section id="a-event" data-screen hidden>
+      <a href="admin.html" class="back">← Mis intercambios</a>
+      <h2 id="event-title" class="page-title"></h2>
+
+      <form id="settings" class="card">
+        <h3><span class="step">1</span> Reglas del intercambio</h3>
+        <div class="grid-2">
+          <label class="field">Nombre
+            <input id="f-name" type="text" required maxlength="80">
+          </label>
+          <label class="field">Fecha del intercambio
+            <input id="f-date" type="date">
+          </label>
+          <label class="field">Presupuesto por regalo (MXN)
+            <input id="f-budget" type="number" min="0" step="50" placeholder="500">
+          </label>
+        </div>
+        <label class="field">Reglas
+          <textarea id="f-rules" rows="4" placeholder="Ej. Máximo $500. Envuelve el regalo con el nombre de quien lo recibe. El intercambio es después de la cena del 24."></textarea>
+        </label>
+        <label class="field">Categorías del wishlist <small class="muted">(una por línea)</small>
+          <textarea id="f-cats" rows="7"></textarea>
+        </label>
+
+        <h3><span class="step">2</span> Participantes</h3>
+        <p class="muted small">La pareja es opcional: si la marcas, esas dos personas nunca se tocan entre sí.</p>
+        <div id="roster" class="roster"></div>
+        <button type="button" id="add-person" class="btn ghost small">+ Agregar participante</button>
+        <p id="roster-locked" class="note" hidden>El sorteo ya se hizo, así que la lista está bloqueada. Si cambias participantes tienes que rehacer el sorteo.</p>
+
+        <div class="row-end">
+          <button class="btn secondary">Guardar cambios</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <h3><span class="step">3</span> Sorteo</h3>
+        <p class="muted small">Se arma un solo círculo: cada quien le regala al siguiente y el último al primero. Tú no ves quién le toca a quién.</p>
+        <button id="draw-btn" class="btn big">🎲 Hacer el sorteo</button>
+      </div>
+
+      <div id="dashboard" class="card" hidden>
+        <div class="row-between">
+          <h3><span class="step">4</span> Links personales</h3>
+          <button id="refresh" class="btn ghost small">Actualizar</button>
+        </div>
+        <p class="muted small">Manda a cada quien <strong>solo su link</strong>. Evita abrirlos tú: cada persona crea un PIN la primera vez y se daría cuenta si alguien lo abrió antes.</p>
+        <p id="summary" class="summary"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nombre</th><th>Link</th><th>Wishlist</th><th></th></tr></thead>
+            <tbody id="players"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Hecho con cariño para la familia 🎄</footer>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
